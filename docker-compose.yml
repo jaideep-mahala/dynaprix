@@ -1,0 +1,19 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: dynaprix
+      POSTGRES_USER: dynaprix
+      POSTGRES_PASSWORD: dynaprix-local
+    ports:
+      - "5432:5432"
+    volumes:
+      - dynaprix-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dynaprix -d dynaprix"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  dynaprix-postgres:

@@ -1,0 +1,170 @@
+================================================================================
+DYNAPRIX FRONTEND — BUILD PLAN & WORK LOG
+================================================================================
+Goal: Build ONLY the frontend of Dynaprix (Next.js App Router + TypeScript +
+Tailwind + Recharts + lucide-react) for a college presentation. All data is
+realistic mock data in local files. No backend, no ML, no database.
+
+Design language: modern, minimal SaaS (Linear / Stripe / Vercel). Indigo primary,
+slate-50 background, white cards, rounded-xl/2xl, soft shadows, generous spacing,
+Inter font, tabular numbers, Indian Rupee + Indian number grouping (₹12,50,000),
+dates in "DD MMM" format.
+
+--------------------------------------------------------------------------------
+HIGH-LEVEL ARCHITECTURE
+--------------------------------------------------------------------------------
+- app/                 App Router pages (server components that compose client UI)
+  layout.tsx           Root layout: Inter font, global background, metadata
+  page.tsx             Redirects to /calendar
+  onboarding/page.tsx  Full-width wizard (no sidebar)
+  calendar/page.tsx    MAIN screen — pricing calendar + day modal
+  competitors/page.tsx Competitor rates
+  forecast/page.tsx    Demand forecast
+  performance/page.tsx Performance & pilot proof
+  settings/page.tsx    Pricing rules / notifications / billing
+- components/
+  layout/  AppShell, Sidebar, Topbar
+  ui/      Card, Badge, Button, StatCard, Modal, Tabs, Toggle, Tooltip,
+           Input, Select, Skeleton, EmptyState, Toast(provider)
+  calendar/ PricingCalendar, DayCell, DayDetailModal
+  charts/  ForecastChart, CompetitorChart, RevPARChart
+- lib/
+  types.ts             All shared TypeScript types
+  format.ts            formatINR, date helpers, percent, seeded RNG helpers
+  mock/                property, calendar, competitors, forecast, performance
+  data-store.ts        Client-side shared calendar state (context) so decisions
+                       made in the modal persist across navigation in-session
+
+--------------------------------------------------------------------------------
+STEP-BY-STEP PLAN
+--------------------------------------------------------------------------------
+STEP 1  Project setup
+  - Configure Tailwind v4 (@tailwindcss/postcss + postcss.config.mjs + globals.css
+    with @import "tailwindcss" and @theme tokens).
+  - Inter via next/font/google in app/layout.tsx; body bg slate-50.
+  - Remove/replace default starter content and old components/lib files.
+  - Verify dev server runs.
+
+STEP 2  Folder structure
+  - Create the folders above and placeholder pages.
+
+STEP 3  Types + mock data + formatters
+  - lib/types.ts: RoomType, CalendarDay, DemandLevel, DayStatus, Competitor,
+    ForecastPoint, MonthlyPerformance, PerformanceSummary, etc.
+  - lib/format.ts: formatINR (en-IN grouping), formatDate ("DD MMM"),
+    formatDateLong, addDays/parseISO/toISO/todayISO, startOfMonth, percent,
+    mulberry32 seeded RNG for deterministic data.
+  - lib/mock/property.ts: Haveli Rang Homestay, Jaipur, 3-star, 12 rooms;
+    Deluxe (6 @ ₹3,200, floor 2400 / ceiling 6500), Heritage Suite (4 @ ₹5,500,
+    floor 4200 / ceiling 9500), Family Room (2 @ ₹4,200, floor 3000 / ceiling
+    7500).
+  - lib/mock/calendar.ts: date range = first of current month → +125 days.
+    Per room type, each night: currentPrice, suggestedPrice, forecastOccupancy,
+    occupancy low/high, demandLevel (from occupancy), reasonCodes, status
+    (past = accepted/edited/rejected; future = pending), finalPrice, events.
+    Rules: weekends higher; events (Christmas, NYE, Makar Sankranti 14 Jan,
+    Republic Day 26 Jan, Jaipur Literature Festival late Jan); suggested price
+    clamped floor..ceiling, rounded to ₹50, ≤ ~15% change from previous night.
+  - lib/mock/competitors.ts: 4 properties, 30 days of rates, weekend bumps.
+  - lib/mock/forecast.ts: 90 days per room type {date, expected, low, high} +
+    event markers (derived from calendar for consistency).
+  - lib/mock/performance.ts: last 6 months revenue/occupancy/ADR/RevPAR + last
+    year same months (RevPAR +8–14%); summary: acceptance 78%, hours saved 5/wk,
+    revenue uplift.
+
+STEP 4  App shell
+  - Sidebar: gradient wordmark, nav (Pricing Calendar, Competitors, Forecast,
+    Performance, Settings), active highlight, "Pilot plan — 62 days left" card.
+  - Topbar: property switcher (static) + "Add property" → /onboarding,
+    "Suggestion mode" badge + tooltip, notification icon, avatar.
+  - Mobile: sidebar collapses to slide-in menu.
+  - AppShell wraps all pages except onboarding.
+
+STEP 5  Reusable UI
+  - Card, Badge (variants), Button (primary/secondary/ghost + sizes), StatCard
+    (delta chip), Modal, Tabs, Toggle, Tooltip, Input, Select, Skeleton,
+    EmptyState, Toast provider.
+
+STEP 6  Pricing Calendar (MAIN)
+  - Header: title, subtitle, month navigator, room-type tabs.
+  - 4 StatCards: pending, potential extra revenue (next 30d), avg forecast
+    occupancy, acceptance rate.
+  - Demand legend + "Accept all pending for this week".
+  - Month grid: date, event chip, current price (grey), suggested price (bold),
+    % change arrow, occupancy bar/%, demand tint, status icon, past muted.
+  - DayDetailModal: date/room/event, current vs suggested, "Why this price?"
+    reason list with icons, occupancy range, floor/ceiling range bar with
+    marker, Accept / Edit (validated) / Reject, toast, instant cell update.
+  - Decisions in React state (client context), reset on refresh.
+
+STEP 7  Competitors
+  - Line chart (yours emphasized) vs 4 competitors, ₹ tooltip.
+  - Table: name, stars, distance, today's rate, 7-day avg, "vs you" badge,
+    last updated.
+  - "Add competitor" modal; "Update this week's rates" modal (local state).
+  - Note: "Rates are entered by you weekly, so there is no scraping."
+  - Insight card: "priced X% below/above comp set average this weekend".
+
+STEP 8  Forecast
+  - Room-type tabs, area chart (expected line + low/high band), event markers.
+  - 30/60/90 range toggle. "How to read this" card.
+  - Upcoming peaks (top 5) list. "Model: LightGBM v3 · retrained weekly · last
+    trained Monday" chip.
+
+STEP 9  Performance
+  - 4 StatCards (Revenue, Occupancy, ADR, RevPAR) with green deltas vs last year.
+  - Main chart: monthly RevPAR this year vs last year.
+  - Second row: Revenue by month + Occupancy by month.
+  - Pilot proof panel: forecast accuracy (WAPE 11.8% vs 19.4%), acceptance 78%,
+    RevPAR change, time saved (before vs after).
+  - Honesty note: "With a small pilot, results are indicative, not statistically
+    conclusive."
+
+STEP 10 Settings
+  - Tabs: Pricing rules / Notifications / Billing.
+  - Pricing rules: floor & ceiling per room type, max daily change %, rounding
+    select, "Always show reason codes" toggle.
+  - Notifications: daily email digest toggle, digest time, email, disabled
+    WhatsApp "Coming soon".
+  - Billing: free pilot status, Pro plan preview ("₹ — per property / month
+    (to be decided after pilot)"), "Request payment link".
+  - Save changes + success toast (local only).
+
+STEP 11 Onboarding
+  - Full-width centered wizard, progress stepper, Back/Next.
+  1 Property details  2 Room types (add/remove)  3 Floor & ceiling per room
+  4 Upload booking history (drag/drop + template + mock validation report:
+    "1,284 rows read · 1,251 imported · 21 fixed · 12 rejected" + issues table +
+    privacy note)  5 Add competitors (3–5) → success screen → /calendar.
+  - All local state.
+
+STEP 12 Polish
+  - / → /calendar. Consistency pass. Loading skeletons for charts + calendar.
+    Empty states. Focus rings + hover states. No console errors/warnings.
+
+STEP 13 (optional) Dark mode — only if everything else is done.
+
+STEP 14 Final
+  - npm run build passes, npm run dev works, click-through demo flow,
+    README.md with run instructions + six screens.
+
+--------------------------------------------------------------------------------
+PROGRESS LOG
+--------------------------------------------------------------------------------
+[ ] STEP 1  Project setup
+[ ] STEP 2  Folder structure
+[ ] STEP 3  Types + mock data + formatters
+[ ] STEP 4  App shell
+[ ] STEP 5  Reusable UI
+[ ] STEP 6  Pricing Calendar
+[ ] STEP 7  Competitors
+[ ] STEP 8  Forecast
+[ ] STEP 9  Performance
+[ ] STEP 10 Settings
+[ ] STEP 11 Onboarding
+[ ] STEP 12 Polish
+[ ] STEP 13 Dark mode (optional)
+[ ] STEP 14 Final build + README
+
+(Each step is marked [x] with a short note as it is completed.)
+================================================================================

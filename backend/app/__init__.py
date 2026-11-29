@@ -1,0 +1,1 @@
+"""Dynaprix API application."""

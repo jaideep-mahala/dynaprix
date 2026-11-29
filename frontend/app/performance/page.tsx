@@ -1,0 +1,3 @@
+export default function PerformancePage() {
+  return <><div className="eyebrow">Results</div><h1>Performance</h1><p>Track occupancy, revenue, average daily rate, and recommendation outcomes.</p><section className="cards"><article className="card"><span className="muted">Bookings</span><strong>—</strong><span className="muted">No data loaded</span></article><article className="card"><span className="muted">Revenue</span><strong>—</strong><span className="muted">No data loaded</span></article><article className="card"><span className="muted">Forecast accuracy</span><strong>—</strong><span className="muted">Requires actuals</span></article></section></>;
+}
