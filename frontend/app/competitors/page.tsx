@@ -1,5 +1,10 @@
-import { CompetitorChart } from "@/components/CompetitorChart";
+import { AppShell } from "@/components/layout/AppShell";
+import { CompetitorsView } from "@/components/competitors/CompetitorsView";
 
 export default function CompetitorsPage() {
-  return <><div className="eyebrow">Market intelligence</div><h1>Competitor rates</h1><p>Compare your property against the market for the selected stay dates.</p><CompetitorChart /></>;
+  return (
+    <AppShell>
+      <CompetitorsView />
+    </AppShell>
+  );
 }

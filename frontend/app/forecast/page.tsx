@@ -1,5 +1,10 @@
-import { ForecastChart } from "@/components/ForecastChart";
+import { AppShell } from "@/components/layout/AppShell";
+import { ForecastView } from "@/components/forecast/ForecastView";
 
 export default function ForecastPage() {
-  return <><div className="eyebrow">Demand planning</div><h1>Forecast</h1><p>Demand estimates will appear after you import booking history and run a forecast.</p><ForecastChart /></>;
+  return (
+    <AppShell>
+      <ForecastView />
+    </AppShell>
+  );
 }

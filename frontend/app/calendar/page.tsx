@@ -1,5 +1,10 @@
-import { PricingCalendar } from "@/components/PricingCalendar";
+import { AppShell } from "@/components/layout/AppShell";
+import { PricingCalendar } from "@/components/calendar/PricingCalendar";
 
 export default function CalendarPage() {
-  return <><div className="eyebrow">Pricing</div><h1>Pricing calendar</h1><p>Review room-night prices and recommendations as they become available.</p><PricingCalendar /></>;
+  return (
+    <AppShell>
+      <PricingCalendar />
+    </AppShell>
+  );
 }

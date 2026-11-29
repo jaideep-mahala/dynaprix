@@ -1,0 +1,4 @@
+booking_id,check_in,check_out,room_type,guests,rate,status
+BKG-1001,2026-12-24,2026-12-26,Deluxe Room,2,3800,confirmed
+BKG-1002,2026-12-31,2027-01-02,Heritage Suite,3,7200,confirmed
+BKG-1003,2027-01-14,2027-01-15,Family Room,4,5200,confirmed
