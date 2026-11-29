@@ -252,21 +252,21 @@ export function PricingCalendar() {
         <StatCard
           label="Pending suggestions"
           value={String(stats.pending)}
-          hint="next 30 days"
+          hint={`${roomType.shortName} · next 30 days`}
           icon={Clock}
           iconClassName="bg-amber-50 text-amber-600"
         />
         <StatCard
           label="Potential extra revenue"
           value={formatINR(stats.potential)}
-          hint="next 30 days"
+          hint={`${roomType.shortName} · next 30 days`}
           icon={IndianRupee}
           iconClassName="bg-emerald-50 text-emerald-600"
         />
         <StatCard
           label="Avg forecast occupancy"
           value={`${stats.averageOccupancy}%`}
-          hint="next 30 days"
+          hint={`${roomType.shortName} · next 30 days`}
           icon={Gauge}
           iconClassName="bg-sky-50 text-sky-600"
         />

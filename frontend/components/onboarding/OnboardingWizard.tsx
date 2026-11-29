@@ -439,7 +439,7 @@ export function OnboardingWizard() {
                           <Field
                             label="Name"
                             htmlFor={`room-name-${room.id}`}
-                            className="col-span-2"
+                            className="col-span-2 sm:col-span-1"
                           >
                             <Input
                               id={`room-name-${room.id}`}
