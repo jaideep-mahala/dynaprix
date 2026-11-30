@@ -13,7 +13,7 @@ dates in "DD MMM" format.
 --------------------------------------------------------------------------------
 HIGH-LEVEL ARCHITECTURE
 --------------------------------------------------------------------------------
-- app/                 App Router pages (server components that compose client UI)
+- app/                 App Router pages
   layout.tsx           Root layout: Inter font, global background, metadata
   page.tsx             Redirects to /calendar
   onboarding/page.tsx  Full-width wizard (no sidebar)
@@ -25,15 +25,17 @@ HIGH-LEVEL ARCHITECTURE
 - components/
   layout/  AppShell, Sidebar, Topbar
   ui/      Card, Badge, Button, StatCard, Modal, Tabs, Toggle, Tooltip,
-           Input, Select, Skeleton, EmptyState, Toast(provider)
+           Input/Select/Field, Skeleton, EmptyState, Toast
   calendar/ PricingCalendar, DayCell, DayDetailModal
   charts/  ForecastChart, CompetitorChart, RevPARChart
+  competitors/ forecast/ performance/ settings/ onboarding/  screen views
 - lib/
   types.ts             All shared TypeScript types
-  format.ts            formatINR, date helpers, percent, seeded RNG helpers
+  format.ts            formatINR, date helpers, seeded RNG helpers
+  cn.ts                clsx helper
+  calendar-store.tsx   Client-side shared calendar decisions (context)
+  use-fake-loading.ts  short skeleton delay for chart areas
   mock/                property, calendar, competitors, forecast, performance
-  data-store.ts        Client-side shared calendar state (context) so decisions
-                       made in the modal persist across navigation in-session
 
 --------------------------------------------------------------------------------
 STEP-BY-STEP PLAN
@@ -46,7 +48,7 @@ STEP 1  Project setup
   - Verify dev server runs.
 
 STEP 2  Folder structure
-  - Create the folders above and placeholder pages.
+  - Create the folders above and pages.
 
 STEP 3  Types + mock data + formatters
   - lib/types.ts: RoomType, CalendarDay, DemandLevel, DayStatus, Competitor,
@@ -117,8 +119,7 @@ STEP 9  Performance
   - Second row: Revenue by month + Occupancy by month.
   - Pilot proof panel: forecast accuracy (WAPE 11.8% vs 19.4%), acceptance 78%,
     RevPAR change, time saved (before vs after).
-  - Honesty note: "With a small pilot, results are indicative, not statistically
-    conclusive."
+  - Honesty note.
 
 STEP 10 Settings
   - Tabs: Pricing rules / Notifications / Billing.
@@ -151,20 +152,108 @@ STEP 14 Final
 --------------------------------------------------------------------------------
 PROGRESS LOG
 --------------------------------------------------------------------------------
-[ ] STEP 1  Project setup
-[ ] STEP 2  Folder structure
-[ ] STEP 3  Types + mock data + formatters
-[ ] STEP 4  App shell
-[ ] STEP 5  Reusable UI
-[ ] STEP 6  Pricing Calendar
-[ ] STEP 7  Competitors
-[ ] STEP 8  Forecast
-[ ] STEP 9  Performance
-[ ] STEP 10 Settings
-[ ] STEP 11 Onboarding
-[ ] STEP 12 Polish
-[ ] STEP 13 Dark mode (optional)
-[ ] STEP 14 Final build + README
+[x] STEP 1  Project setup — DONE
+    Installed tailwindcss v4 + @tailwindcss/postcss, lucide-react, clsx.
+    Added postcss.config.mjs. globals.css uses @import "tailwindcss" with Inter
+    theme token, slate-50 body, shimmer + modal keyframes. app/layout.tsx uses
+    next/font Inter and clean metadata. Removed the old starter files/pages.
 
-(Each step is marked [x] with a short note as it is completed.)
+[x] STEP 2  Folder structure — DONE
+    app/ routes (calendar, competitors, forecast, performance, settings,
+    onboarding, root redirect). components/layout, ui, calendar, charts,
+    competitors, forecast, performance, settings, onboarding. lib/ with types,
+    format, cn, calendar-store, use-fake-loading, mock/*. public/ template.
+
+[x] STEP 3  Types + mock data + formatters — DONE
+    lib/types.ts, lib/format.ts (formatINR Indian grouping, DD MMM dates,
+    date math, seeded RNG). Mock data for property (Haveli Rang Homestay, 12
+    rooms, 3 room types), 125-day calendar from month start (weekend/event
+    pricing, floor/ceiling + ₹50 rounding + 15% night-over-night cap, reason
+    codes, past decisions + future pending), 4 competitors x 30 days, 90-day
+    forecast, 6 months performance with +8–14% RevPAR uplift and summary.
+    Verified with a temporary debug route: price range ₹3,500–₹5,450 (Deluxe),
+    statuses 24 accepted / 3 edited / 1 rejected / 97 pending, 8 event nights,
+    RevPAR 3035 vs 2725 (+11.4%).
+
+[x] STEP 4  App shell — DONE
+    Sidebar (gradient wordmark, nav with active state, Pilot plan card with 62
+    days), Topbar (property switcher + Add property → /onboarding, Suggestion
+    mode badge + tooltip, notifications, avatar), AppShell with mobile slide-in
+    menu and ToastProvider + CalendarProvider.
+
+[x] STEP 5  Reusable UI — DONE
+    Card (+ header/title/description/content/footer), Badge (7 variants),
+    Button (primary/secondary/ghost/danger + sizes), StatCard with delta chip,
+    Modal (portal, Escape, scroll lock), Tabs, Toggle, Tooltip, Input/Select/
+    Field, Skeleton (chart/calendar/table), EmptyState, Toast provider.
+
+[x] STEP 6  Pricing Calendar — DONE
+    Header + month navigator + room tabs; 4 StatCards (pending, potential extra
+    revenue, avg forecast occupancy, acceptance); demand legend + "Accept all
+    pending for this week"; month grid with event chips, current vs suggested
+    price, % change, occupancy bar, demand tint, status icons, muted past days.
+    DayDetailModal with current vs suggested, "Why this price?" icons, occupancy
+    range bar, floor/ceiling guardrail bar, Accept / Edit (validated) / Reject,
+    toasts, instant cell update via context. Decisions persist across navigation
+    in-session, reset on refresh.
+
+[x] STEP 7  Competitors — DONE
+    Line chart (you emphasised) vs 4 competitors; insight card computing the
+    weekend comp-set gap; table (stars, distance, today, 7-day avg, vs-you
+    badge, last updated); Add competitor modal; Update this week's rates modal
+    with one input per competitor; scraping note; empty state.
+
+[x] STEP 8  Forecast — DONE
+    Room tabs, 30/60/90 range toggle, area chart with expected line + low/high
+    band, deduped event markers (Christmas, NYE, New Year, Sankranti, JLF,
+    Republic Day), "How to read this" card, Upcoming peaks top 5 with suggested
+    price, LightGBM model chip.
+
+[x] STEP 9  Performance — DONE
+    4 StatCards (Revenue, Occupancy, ADR, RevPAR) with green vs-last-year deltas;
+    RevPAR monthly chart (this vs last year); Revenue and Occupancy mini charts;
+    Pilot proof panel (WAPE 11.8% vs 19.4%, 78% acceptance, +RevPAR, 5 hrs/week
+    saved); honesty note.
+
+[x] STEP 10 Settings — DONE
+    Tabs: Pricing rules (floor/ceiling per room type, max daily change slider,
+    rounding select, always-show-reason-codes toggle), Notifications (daily
+    digest toggle, time, email, disabled WhatsApp "Coming soon"), Billing (free
+    pilot status, Pro preview with placeholder ₹ price, Request payment link).
+    Save changes → success toast. Local state only.
+
+[x] STEP 11 Onboarding — DONE
+    Full-width 5-step wizard with progress stepper: property details, room types
+    add/remove, floor/ceiling per room, booking upload (drag & drop + template
+    download + mock report 1,284 read / 1,251 imported / 21 fixed / 12 rejected
+    + issues table + privacy note), competitors 3–5. Success screen → /calendar.
+    All local state.
+
+[x] STEP 12 Polish — DONE
+    / → /calendar. Consistent spacing/typography/cards across screens. Loading
+    skeletons on calendar + competitor/forecast/performance charts. Empty states
+    for competitor list and forecast peaks. Focus-visible rings on buttons,
+    inputs, tabs, toggles, nav, modal close, month nav, day cells. Lint and
+    TypeScript clean; dev server log has no errors/warnings.
+
+[~] STEP 13 Dark mode (optional) — SKIPPED BY CHOICE
+    Optional step left out to keep the demo consistent and avoid chart contrast
+    regressions. All six screens are complete without it.
+
+[x] STEP 14 Final build + README — DONE
+    `npm run build` passes (all 9 routes statically prerender). `npm run lint`
+    and `tsc --noEmit` clean. All six routes return 200; `/` returns 307 to
+    /calendar. Added frontend/README.md with run instructions and the six
+    screens.
+
+--------------------------------------------------------------------------------
+FINAL STATUS
+--------------------------------------------------------------------------------
+- Build: PASS  (Next.js 16.4.6, Turbopack)
+- Lint:  PASS  (eslint, 0 problems)
+- Types: PASS  (tsc --noEmit)
+- Routes: /calendar /competitors /forecast /performance /settings /onboarding
+  all 200; / redirects to /calendar.
+- No backend calls. All data from lib/mock/*. Decisions/settings are in-memory
+  and reset on refresh, as specified.
 ================================================================================

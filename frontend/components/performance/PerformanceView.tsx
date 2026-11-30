@@ -345,7 +345,7 @@ export function PerformanceView() {
               value={`${deltas.revpar >= 0 ? "+" : ""}${deltas.revpar.toFixed(
                 1,
               )}%`}
-              sub="RevPAR vs old pricing"
+              sub={`+${formatINR(performanceSummary.revenueUplift)} vs old pricing`}
               tone="amber"
             />
             <ProofCard

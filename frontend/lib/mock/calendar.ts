@@ -106,7 +106,7 @@ function buildCalendar(roomTypeId: RoomTypeId): CalendarDay[] {
     previousSuggested = suggested;
 
     const currentRaw =
-      roomType.baseRate * seasonal * (0.94 + rng() * 0.12);
+      roomType.baseRate * seasonal * (1.02 + rng() * 0.16);
     const currentPrice = clamp(
       roundTo(currentRaw, 50),
       roomType.floor,
